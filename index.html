@@ -1,0 +1,86 @@
+import sys
+
+def start_game():
+    # הגדרת החדרים, הפריטים והחיבורים ביניהם
+    rooms = {
+        'סלון': {
+            'תיאור': 'אתם בסלון. על השולחן יש פתק קטן.',
+            'יציאות': {'צפון': 'מטבח', 'מזרח': 'חדר הילדים'},
+            'פריט': 'פתק'
+        },
+        'מטבח': {
+            'תיאור': 'המטבח מריח נפלא, אבל חסר כאן משהו כדי להכין עוגה.',
+            'יציאות': {'דרום': 'סלון', 'מזרח': 'חצר'},
+            'פריט': 'קמח'
+        },
+        'חדר הילדים': {
+            'תיאור': 'החדר קצת מבולגן, אבל יש כאן צבעים ודפים.',
+            'יציאות': {'מערב': 'סלון'},
+            'פריט': 'ציור'
+        },
+        'חצר': {
+            'תיאור': 'השמש זורחת בחוץ. יש כאן שיח שושנים יפה.',
+            'יציאות': {'מערב': 'מטבח'},
+            'פריט': 'פרח'
+        }
+    }
+
+    current_room = 'סלון'
+    inventory = []
+    goal_items = ['קמח', 'ציור', 'פרח']
+
+    print("--- ברוכים הבאים למשחק חפש את המטמון ליום המשפחה! ---")
+    print("המטרה: לאסוף קמח מהמטבח, ציור מהחדר ופרח מהחצר כדי להכין חגיגה.")
+    print("פקודות: 'לך [כיוון]', 'קח [פריט]', 'מלאי', 'צא'")
+    print("-" * 50)
+
+    while True:
+        print(f"\nאתה נמצא ב: {current_room}")
+        print(rooms[current_room]['תיאור'])
+        
+        # בדיקת ניצחון
+        if all(item in inventory for item in goal_items):
+            print("\nכל הכבוד! אספת את כל הדברים:")
+            print("אפינו עוגה, צירפנו ציור ופרח - ההפתעה ליום המשפחה מוכנה!")
+            print("יום משפחה שמח!")
+            break
+
+        user_input = input("\nמה ברצונך לעשות? > ").strip().split()
+        
+        if not user_input:
+            continue
+            
+        command = user_input[0]
+
+        # יציאה מהמשחק
+        if command == 'צא':
+            print("תודה ששיחקתם!")
+            break
+
+        # תנועה בין חדרים
+        elif command == 'לך':
+            direction = user_input[1] if len(user_input) > 1 else None
+            if direction in rooms[current_room]['יציאות']:
+                current_room = rooms[current_room]['יציאות'][direction]
+            else:
+                print("אי אפשר ללכת לשם.")
+
+        # איסוף פריטים
+        elif command == 'קח':
+            item = user_input[1] if len(user_input) > 1 else None
+            if item == rooms[current_room].get('פריט'):
+                print(f"לקחת את ה{item}!")
+                inventory.append(item)
+                rooms[current_room]['פריט'] = None # הסרת הפריט מהחדר
+            else:
+                print("אין פריט כזה כאן.")
+
+        # בדיקת מלאי
+        elif command == 'מלאי':
+            print(f"הפריטים שלך: {', '.join(inventory) if inventory else 'ריק'}")
+
+        else:
+            print("פקודה לא מוכרת. נסו: 'לך צפון', 'קח קמח', וכו'.")
+
+if __name__ == "__main__":
+    start_game()
